@@ -1,0 +1,3 @@
+import type { Message, ToolDefinition } from "../schema/types.js";
+import type { Provider } from "../provider/Provider.js";
+export class CostTrackingProvider implements Provider { constructor(private inner: Provider, private inputPrice = 0, private outputPrice = 0) {} async generate(messages: Message[], tools?: ToolDefinition[]) { const started = Date.now(); const r = await this.inner.generate(messages, tools); if (r.usage) { const cost = r.usage.inputTokens * this.inputPrice + r.usage.outputTokens * this.outputPrice; console.log(`[cost] tokens=${r.usage.totalTokens} cost=${cost.toFixed(6)} duration=${Date.now() - started}ms`); } return r; } }

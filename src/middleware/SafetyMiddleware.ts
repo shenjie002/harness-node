@@ -1,0 +1,2 @@
+import type { ToolMiddleware } from "../tools/ToolRegistry.js";
+export function dangerousCommandMiddleware(): ToolMiddleware { return async (call, _ctx, next) => { const command = String(call.arguments.command ?? ""); const blocked = ["rm -rf", "shutdown", "dd if="]; if (call.name === "bash" && blocked.some((part) => command.includes(part))) return { toolCallId: call.id, ok: false, output: "dangerous command blocked", error: "dangerous command" }; return await next(); }; }

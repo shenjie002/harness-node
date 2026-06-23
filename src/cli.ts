@@ -1,0 +1,30 @@
+import { cwd } from "node:process";
+import { AgentEngine } from "./engine/AgentEngine.js";
+import { MockProvider } from "./provider/MockProvider.js";
+import { ToolRegistry } from "./tools/ToolRegistry.js";
+import { ReadFileTool } from "./tools/ReadFileTool.js";
+import { WriteFileTool } from "./tools/WriteFileTool.js";
+import { BashTool } from "./tools/BashTool.js";
+import { EditFileTool } from "./tools/EditFileTool.js";
+import { TerminalReporter } from "./engine/TerminalReporter.js";
+import { globalSessionManager } from "./context/Session.js";
+import { dangerousCommandMiddleware } from "./middleware/SafetyMiddleware.js";
+import { SubagentTool } from "./tools/SubagentTool.js";
+import { CostTrackingProvider } from "./observability/CostTracker.js";
+async function main() {
+  const workDir = cwd();
+  const registry = new ToolRegistry();
+  registry.register(new ReadFileTool());
+  registry.register(new WriteFileTool());
+  registry.register(new BashTool());
+  registry.register(new EditFileTool());
+  registry.use(dangerousCommandMiddleware());
+  const provider = new MockProvider();
+  const finalProvider = new CostTrackingProvider(provider, 0.000001, 0.000002);
+  const engine = new AgentEngine({ provider: finalProvider, registry, workDir, enableThinking: true, planMode: true, maxTurns: 4 });
+  registry.register(new SubagentTool(() => engine));
+  const session = globalSessionManager.getOrCreate("demo", workDir);
+  session.append({ role: "user", content: process.argv.slice(2).join(" ") || "请并行读取文件并执行 ls" });
+  await engine.run(session, new TerminalReporter());
+}
+main().catch((error) => { console.error(error); process.exit(1); });

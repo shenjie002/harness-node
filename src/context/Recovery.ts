@@ -1,0 +1,1 @@
+export function buildRecoveryHint(errorText: string) { if (/ENOENT|no such file/i.test(errorText)) return "List files or search similar names before retrying."; if (/oldText|replace|not found/i.test(errorText)) return "Read the surrounding file content and retry with a unique oldText."; return "Explain the failure, then choose the smallest verification step."; }

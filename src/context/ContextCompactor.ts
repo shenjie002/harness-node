@@ -1,0 +1,2 @@
+import type { Message } from "../schema/types.js";
+export class ContextCompactor { constructor(private maxChars = 40000) {} compact(messages: Message[]) { if (messages.reduce((n, m) => n + m.content.length, 0) <= this.maxChars) return messages; return messages.map((m, i) => i >= messages.length - 6 ? m : (m.role === "tool" && m.content.length > 500 ? { ...m, content: `[masked ${m.content.length} chars]` } : m)); } }
